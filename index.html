@@ -17,8 +17,7 @@
 
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+            margin: 0; padding: 0;
             font-family: "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
             color: var(--fk-text);
             letter-spacing: 0.06em;
@@ -54,10 +53,7 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.15);
         }
 
-        .brand-sub {
-            font-size: 16px;
-            color: var(--fk-muted);
-        }
+        .brand-sub { font-size: 16px; color: var(--fk-muted); }
 
         .main-container {
             display: flex;
@@ -86,11 +82,7 @@
             color: var(--fk-muted);
         }
 
-        .items-scroll {
-            flex: 1;
-            overflow-y: auto;
-            margin-top: 8px;
-        }
+        .items-scroll { flex: 1; overflow-y: auto; margin-top: 8px; }
 
         .display-item {
             display: flex;
@@ -101,11 +93,7 @@
             font-size: 18px;
         }
 
-        .display-item .qty {
-            font-size: 14px;
-            color: var(--fk-muted);
-            margin-top: 4px;
-        }
+        .display-item .qty { font-size: 14px; color: var(--fk-muted); margin-top: 4px; }
 
         .display-summary-container {
             flex: 0.8;
@@ -125,29 +113,10 @@
             padding-bottom: 12px;
         }
 
-        .price-large-box {
-            margin-top: 24px;
-        }
-
-        .label-total {
-            font-size: 18px;
-            margin-bottom: 8px;
-        }
-
-        .price-amount {
-            font-size: 64px;
-            font-weight: 500;
-            color: var(--fk-blue);
-            line-height: 1;
-        }
-
-        .welcome-msg {
-            font-size: 14px;
-            color: var(--fk-muted);
-            line-height: 1.6;
-            border-top: 1px solid var(--fk-border);
-            padding-top: 24px;
-        }
+        .price-large-box { margin-top: 24px; }
+        .label-total { font-size: 18px; margin-bottom: 8px; }
+        .price-amount { font-size: 64px; font-weight: 500; color: var(--fk-blue); line-height: 1; }
+        .welcome-msg { font-size: 14px; color: var(--fk-muted); line-height: 1.6; border-top: 1px solid var(--fk-border); padding-top: 24px; }
 
         .status-state {
             display: flex;
@@ -157,12 +126,7 @@
             flex: 1;
             text-align: center;
         }
-        .status-state p {
-            font-size: 26px;
-            color: var(--fk-text);
-            margin-top: 24px;
-            font-weight: bold;
-        }
+        .status-state p { font-size: 26px; color: var(--fk-text); margin-top: 24px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -197,23 +161,41 @@
                     購買件數: 0 件
                 </div>
             </div>
-
-            <div class="welcome-msg">
-                感謝您的光臨。<br>
-                祝您有美好的一天。
-            </div>
+            <div class="welcome-msg">感謝您的光臨。<br>祝您有美好的一天。</div>
         </div>
     </div>
 
-    <script>
-        function syncWithCashier() {
-            const dataStr = localStorage.getItem('fk_pos_cart');
-            if (!dataStr) return;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-            const data = JSON.parse(dataStr);
+        const firebaseConfig = {
+            apiKey: "AIzaSyBBYiiWD8-Y8Fw7jYEgeWnJN3adw82NT7A",
+            authDomain: "fu-store-89d6f.firebaseapp.com",
+            databaseURL: "https://fu-store-89d6f-default-rtdb.firebaseio.com",
+            projectId: "fu-store-89d6f",
+            storageBucket: "fu-store-89d6f.firebasestorage.app",
+            messagingSenderId: "284619846236",
+            appId: "1:284619846236:web:92232d40e213484700ac99"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // 監聽雲端資料庫更新
+        const cartRef = ref(database, 'fk_pos_cart');
+        onValue(cartRef, (snapshot) => {
+            const data = snapshot.val();
             const statusView = document.getElementById('status-view');
             const statusText = document.getElementById('status-text');
             const mainView = document.getElementById('main-view');
+
+            if (!data) {
+                statusView.style.display = 'flex';
+                mainView.style.display = 'none';
+                statusText.innerText = "歡迎光臨 FK 商店";
+                return;
+            }
 
             if (data.status === 'checkout_success') {
                 statusView.style.display = 'flex';
@@ -250,15 +232,7 @@
 
             document.getElementById('customer-total').innerText = `HKD ${data.total}`;
             document.getElementById('customer-count').innerText = `購買件數: ${data.count} 件`;
-        }
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'fk_pos_cart') {
-                syncWithCashier();
-            }
         });
-
-        syncWithCashier();
     </script>
 </body>
 </html>
