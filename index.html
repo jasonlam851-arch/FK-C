@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FK - 感謝您的光臨</title>
+    <style>
+        :root {
+            --fk-bg: #F4F6F9;
+            --fk-white: #FFFFFF;
+            --fk-text: #2C3E50;
+            --fk-muted: #7F8C8D;
+            --fk-border: #BDC3C7;
+            --fk-blue: #0A2540; 
+            --fk-yellow: #FFD700; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+            color: var(--fk-text);
+            letter-spacing: 0.06em;
+        }
+
+        body {
+            background-color: var(--fk-bg);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 40px;
+        }
+
+        .brand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--fk-blue);
+        }
+
+        .brand-logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            background-color: var(--fk-blue);
+            border-radius: 20px; 
+            font-size: 30px;
+            font-weight: bold;
+            color: var(--fk-yellow);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .brand-sub {
+            font-size: 16px;
+            color: var(--fk-muted);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            margin-top: 40px;
+            gap: 40px;
+            overflow: hidden;
+        }
+
+        .display-list-container {
+            flex: 1.2;
+            background: var(--fk-white);
+            border: 1px solid var(--fk-border);
+            display: flex;
+            flex-direction: column;
+            padding: 32px;
+            border-radius: 12px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--fk-border);
+            font-size: 14px;
+            color: var(--fk-muted);
+        }
+
+        .items-scroll {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+
+        .display-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--fk-border);
+            font-size: 18px;
+        }
+
+        .display-item .qty {
+            font-size: 14px;
+            color: var(--fk-muted);
+            margin-top: 4px;
+        }
+
+        .display-summary-container {
+            flex: 0.8;
+            background: var(--fk-white);
+            border: 1px solid var(--fk-border);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 12px;
+        }
+
+        .summary-title {
+            font-size: 16px;
+            color: var(--fk-muted);
+            border-bottom: 1px solid var(--fk-border);
+            padding-bottom: 12px;
+        }
+
+        .price-large-box {
+            margin-top: 24px;
+        }
+
+        .label-total {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .price-amount {
+            font-size: 64px;
+            font-weight: 500;
+            color: var(--fk-blue);
+            line-height: 1;
+        }
+
+        .welcome-msg {
+            font-size: 14px;
+            color: var(--fk-muted);
+            line-height: 1.6;
+            border-top: 1px solid var(--fk-border);
+            padding-top: 24px;
+        }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+        }
+        .status-state p {
+            font-size: 26px;
+            color: var(--fk-text);
+            margin-top: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-header">
+        <div class="brand-logo-box">FK</div>
+        <div class="brand-sub">Welcome</div>
+    </div>
+
+    <div class="status-state" id="status-view">
+        <div class="brand-logo-box" style="width:110px; height:110px; font-size:48px; border-radius:28px;">FK</div>
+        <p id="status-text">歡迎光臨 FK 商店</p>
+    </div>
+
+    <div class="main-container" id="main-view" style="display: none;">
+        <div class="display-list-container">
+            <div class="table-header">
+                <span>商品名 / 數量</span>
+                <span>金額</span>
+            </div>
+            <div class="items-scroll" id="customer-items"></div>
+        </div>
+
+        <div class="display-summary-container">
+            <div>
+                <div class="summary-title">消費明細 (單據總計)</div>
+                <div class="price-large-box">
+                    <div class="label-total">合計</div>
+                    <div class="price-amount" id="customer-total">HKD 0</div>
+                </div>
+                <div style="font-size:14px; color:var(--fk-muted); margin-top:16px;" id="customer-count">
+                    購買件數: 0 件
+                </div>
+            </div>
+
+            <div class="welcome-msg">
+                感謝您的光臨。<br>
+                祝您有美好的一天。
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function syncWithCashier() {
+            const dataStr = localStorage.getItem('fk_pos_cart');
+            if (!dataStr) return;
+
+            const data = JSON.parse(dataStr);
+            const statusView = document.getElementById('status-view');
+            const statusText = document.getElementById('status-text');
+            const mainView = document.getElementById('main-view');
+
+            if (data.status === 'checkout_success') {
+                statusView.style.display = 'flex';
+                mainView.style.display = 'none';
+                statusText.innerHTML = "<span style='color:#27AE60;'>交易完成</span><br><span style='font-size:18px; color:#7F8C8D; font-weight:normal;'>感謝您的消費，請取走您的發票與商品。</span>";
+                return;
+            }
+
+            if (!data.items || data.items.length === 0) {
+                statusView.style.display = 'flex';
+                mainView.style.display = 'none';
+                statusText.innerText = "歡迎光臨 FK 商店";
+                return;
+            }
+
+            statusView.style.display = 'none';
+            mainView.style.display = 'flex';
+
+            const container = document.getElementById('customer-items');
+            container.innerHTML = '';
+            
+            data.items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'display-item';
+                row.innerHTML = `
+                    <div>
+                        <div>${item.name}</div>
+                        <div class="qty">數量: ${item.qty}</div>
+                    </div>
+                    <div>HKD ${item.price * item.qty}</div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('customer-total').innerText = `HKD ${data.total}`;
+            document.getElementById('customer-count').innerText = `購買件數: ${data.count} 件`;
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'fk_pos_cart') {
+                syncWithCashier();
+            }
+        });
+
+        syncWithCashier();
+    </script>
+</body>
+</html>
